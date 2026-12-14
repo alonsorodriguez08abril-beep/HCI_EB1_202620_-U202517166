@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketplace Conecta — Compra y Vende con Claridad y Confianza</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Barra superior de estado de red / accesibilidad rapida -->
+  <div id="offlineBanner" class="status-banner hidden" role="status" aria-live="polite">
+    <span>Modo Conexión Inestable activo: tus datos se guardan automáticamente y hemos optimizado el consumo.</span>
+    <button type="button" class="link-btn" onclick="toggleLiteMode(false)">Restaurar vista completa</button>
+  </div>
+
+  <div class="app-shell">
+    <!-- BARRA LATERAL PERSISTENTE (Fiel a Bocetos 1 y 2: MC, Menu ≡, Sobre ti) -->
+    <aside id="leftRail" class="left-rail" aria-label="Navegación principal">
+      <button type="button" class="rail-logo" onclick="navigateTo('catalog')" title="Ir al inicio de Marketplace Conecta" aria-label="Marketplace Conecta Inicio">
+        <span class="mc-letters">MC</span>
+      </button>
+
+      <button type="button" id="btnOpenMenu" class="rail-btn" onclick="toggleDrawer('menuDrawer')" aria-expanded="false" aria-controls="menuDrawer" title="Abrir menú y herramientas">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <span class="rail-label">Menú</span>
+      </button>
+
+      <div class="rail-spacer"></div>
+
+      <button type="button" id="btnOpenProfile" class="rail-btn rail-profile" onclick="toggleDrawer('profileDrawer')" aria-expanded="false" aria-controls="profileDrawer" title="Sobre ti, accesibilidad y privacidad">
+        <div class="avatar-circle" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M5 20c1.5-4 12.5-4 14 0"></path>
+          </svg>
+        </div>
+        <span class="rail-label">Sobre ti</span>
+      </button>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-workspace">
+
+      <!-- =========================================================
+           PANTALLA 1: CATÁLOGO Y BÚSQUEDA (Fiel al Boceto 1)
+           ========================================================= -->
+      <section id="view-catalog" class="view-section active" aria-label="Catálogo de productos">
+        <!-- Cabecera superior con Búsqueda + Asistente IA (Boceto 1) -->
+        <header class="catalog-header">
+          <div class="search-wrapper">
+            <label for="searchInput" class="sr-only">Búsqueda de productos</label>
+            <div class="search-box">
+              <svg class="search-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+              </svg>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Búsqueda (ej. PS5, Aire acondicionado, Laptop, Audífonos...)"
+                autocomplete="off"
+                oninput="handleSearchInput(this.value)"
+              />
+              <button type="button" id="clearSearchBtn" class="clear-search hidden" onclick="clearSearch()" aria-label="Limpiar búsqueda">✕</button>
+            </div>
+            <!-- Sugerencias inteligentes y tolerancia ortográfica -->
+            <div id="searchSuggestions" class="search-suggestions hidden" role="listbox"></div>
+          </div>
+
+          <button type="button" class="ai-assistant-trigger" onclick="toggleDrawer('aiDrawer')" aria-controls="aiDrawer">
+            <div class="ai-avatar" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <circle cx="12" cy="8" r="3.5"></circle>
+                <path d="M5.5 19.5c1.5-3.5 11.5-3.5 13 0"></path>
+                <path d="M18 4l.6 1.4L20 6l-1.4.6L18 8l-.6-1.4L16 6l1.4-.6L18 4z" fill="currentColor"></path>
+              </svg>
+            </div>
+            <span class="ai-label">Asistente IA</span>
+          </button>
+        </header>
+
+        <!-- Barra de filtros guiados, presupuesto y accesos rápidos por segmento -->
+        <div class="guided-toolbar" role="region" aria-label="Filtros guiados y accesos rápidos">
+          <div class="filter-pills" id="filterPills">
+            <button type="button" class="pill active" data-filter="all" onclick="setFilter('all', this)">Todos</button>
+            <button type="button" class="pill" data-filter="free-shipping" onclick="setFilter('free-shipping', this)">Envío gratis</button>
+            <button type="button" class="pill" data-filter="verified-deal" onclick="setFilter('verified-deal', this)">Ofertas verificadas</button>
+            <button type="button" class="pill" data-filter="budget" onclick="setFilter('budget', this)">Menos de S/ 500</button>
+            <button type="button" class="pill" data-filter="tech" onclick="setFilter('tech', this)">Tecnología con garantía</button>
+          </div>
+
+          <div class="quick-actions-row">
+            <button type="button" class="tool-chip" onclick="openComparatorModal()">
+              <span>Comparador</span>
+              <span id="compareCounterBadge" class="chip-badge">0/4</span>
+            </button>
+            <button type="button" class="tool-chip" onclick="openOrdersModal()">
+              <span>Mis Pedidos</span>
+              <span class="chip-dot" title="1 acción pendiente"></span>
+            </button>
+            <button type="button" class="tool-chip aqua-chip" onclick="openSellerModal()">
+              <span>Vender en MC</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Banner educativo ligero (se oculta en Modo Conexión Inestable) -->
+        <div id="promoGuideBanner" class="guide-banner">
+          <img src="assets/media/guia-compra.gif" alt="Guía visual: 1. Busca rápido, 2. Revisa garantía y envío gratis, 3. Paga seguro en un clic" class="guide-gif" />
+          <div class="guide-banner-text">
+            <span class="tag-aqua">Transparencia Total IHC</span>
+            <h2>Precios finales claros desde el primer vistazo</h2>
+            <p>Sin costos sorpresa al pagar. Revisa impuestos, envío, garantía y reputación verificada antes de decidir.</p>
+            <div class="guide-banner-actions">
+              <button type="button" class="btn-outline-dark" onclick="toggleEasyReadMode()">
+                <span id="easyReadToggleLabel">Activar Lectura Fácil (Adulto Mayor)</span>
+              </button>
+              <button type="button" class="btn-outline-aqua" onclick="toggleLiteMode(true)">
+                Modo Conexión Inestable
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado de resultados de búsqueda -->
+        <div id="searchStatusBar" class="search-status-bar hidden"></div>
+
+        <!-- Cuadrícula de Productos (Inicia con PS5 y Aire acondicionado como en el Boceto 1) -->
+        <div id="productGrid" class="product-grid" role="list"></div>
+      </section>
+
+      <!-- =========================================================
+           PANTALLA 2: DETALLE DE PRODUCTO Y COMPRA (Fiel al Boceto 2)
+           ========================================================= -->
+      <section id="view-product" class="view-section hidden" aria-label="Detalle del producto y compra">
+        <div class="breadcrumb-bar">
+          <button type="button" class="back-btn" onclick="navigateTo('catalog')">
+            ← Volver al catálogo
+          </button>
+          <span class="breadcrumb-step">Paso 1 de 2: Revisión transparente y compra segura</span>
+        </div>
+
+        <div class="product-detail-layout">
+          <!-- Columna Izquierda (Fiel al Boceto 2: Imagen grande arriba + Botón Comprar abajo) -->
+          <div class="detail-left-col">
+            <div class="detail-image-frame">
+              <span id="detailVerifiedBadge" class="verified-ribbon">Vendedor Verificado 4.9 ★</span>
+              <img id="detailImg" src="assets/img/ps5.png" alt="PlayStation 5" />
+              <div class="stock-delivery-strip">
+                <span id="detailStock" class="stock-pill">● Stock real disponible</span>
+                <span id="detailDelivery" class="delivery-pill">Entrega estimada: Mañana</span>
+              </div>
+            </div>
+
+            <!-- Botón principal Comprar (Fiel al Boceto 2) -->
+            <button type="button" id="btnPrimaryBuy" class="btn-buy-hero" onclick="openCheckoutPanel()">
+              Comprar
+            </button>
+
+            <div class="secondary-detail-actions">
+              <button type="button" id="btnDetailCompare" class="btn-secondary-full" onclick="toggleCompareCurrent()">
+                + Agregar al comparador (máx. 4)
+              </button>
+            </div>
+          </div>
+
+          <!-- Columna Derecha (Fiel al Boceto 2: Título, Precio, Descripción corta, Impuesto y Envío) -->
+          <div class="detail-right-col">
+            <div class="detail-title-price">
+              <h1 id="detailTitle">PlayStation 5</h1>
+              <div class="detail-price-box">
+                <span id="detailPrice" class="detail-price">S/ 3,000.00</span>
+                <span id="detailOldPrice" class="detail-old-price">S/ 3,399.00</span>
+              </div>
+            </div>
+
+            <p id="detailShortDesc" class="detail-short-desc">
+              Consola de videojuegos de alta potencia
+            </p>
+
+            <!-- Viñetas explícitas del Boceto 2 -->
+            <ul id="detailSketchBullets" class="sketch-bullets">
+              <li>Ya incluye impuesto</li>
+              <li>Envío gratis</li>
+            </ul>
+
+            <!-- Desglose transparente de costos (Prevención de errores / Sin sorpresas) -->
+            <div class="cost-breakdown-card" aria-label="Desglose transparente de costos">
+              <h3>Desglose transparente del costo total</h3>
+              <div class="cost-row">
+                <span>Precio base del producto</span>
+                <span id="costBase">S/ 2,542.37</span>
+              </div>
+              <div class="cost-row">
+                <span>Impuestos (IGV 18%)</span>
+                <span id="costTax">S/ 457.63 (Incluido)</span>
+              </div>
+              <div class="cost-row">
+                <span>Costo de envío a domicilio</span>
+                <span id="costShipping" class="text-aqua-strong">S/ 0.00 (Envío gratis)</span>
+              </div>
+              <div class="cost-row cost-total">
+                <span>Total final a pagar</span>
+                <span id="costTotal">S/ 3,000.00</span>
+              </div>
+            </div>
+
+            <!-- Panel desplegable / integrado de Confirmación Rápida de Pago (Anti-doble clic) -->
+            <div id="quickCheckoutBox" class="quick-checkout-card">
+              <div class="checkout-header-row">
+                <h3>Confirmación rápida y segura</h3>
+                <span class="privacy-lock-tag" title="Tus datos están cifrados y nunca se comparten con terceros">
+                  🔒 Datos protegidos
+                </span>
+              </div>
+
+              <div class="checkout-grid-fields">
+                <div class="field-group">
+                  <label for="checkoutName">Nombre completo</label>
+                  <input type="text" id="checkoutName" value="Carlos Mendoza" oninput="autosaveCheckout()" />
+                </div>
+                <div class="field-group">
+                  <label for="checkoutAddress">Dirección de entrega</label>
+                  <input type="text" id="checkoutAddress" value="Av. Javier Prado Este 4200, Lima" oninput="autosaveCheckout()" />
+                </div>
+                <div class="field-group">
+                  <label for="checkoutPayment">Método de pago</label>
+                  <select id="checkoutPayment" onchange="autosaveCheckout()">
+                    <option value="Tarjeta Visa •••• 4821">Tarjeta Visa •••• 4821 (Sin comisión)</option>
+                    <option value="Yape / Plin Instantáneo">Yape / Plin Instantáneo</option>
+                    <option value="Pago contra entrega verificado">Pago contra entrega verificado</option>
+                  </select>
+                </div>
+              </div>
+
+              <p class="checkout-notice">
+                Aviso previo: Envío confirmado sin cargos adicionales. Al pulsar el botón, el pago se bloqueará automáticamente para evitar cobros duplicados.
+              </p>
+
+              <button type="button" id="btnConfirmPay" class="btn-confirm-pay" onclick="processSecurePayment()">
+                <span id="payBtnText">Confirmar y pagar S/ 3,000.00</span>
+                <span id="payBtnSpinner" class="spinner hidden" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <!-- Pestañas claras de Especificaciones, Garantía/Devolución y Opiniones Verificadas -->
+            <div class="detail-tabs">
+              <div class="tab-headers" role="tablist">
+                <button type="button" class="tab-btn active" role="tab" aria-selected="true" onclick="switchDetailTab('specs', this)">Especificaciones</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="switchDetailTab('warranty', this)">Garantía y Devolución</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="switchDetailTab('reviews', this)">Opiniones Verificadas</button>
+              </div>
+              <div id="tab-specs" class="tab-panel active"></div>
+              <div id="tab-warranty" class="tab-panel hidden"></div>
+              <div id="tab-reviews" class="tab-panel hidden"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PANTALLA 3: CONFIRMACIÓN DE COMPRA (Fiel al Boceto 3)
+           ========================================================= -->
+      <section id="view-confirmation" class="view-section hidden" aria-label="Confirmación de compra exitosa">
+        <div class="confirm-wrapper">
+          <div class="confirm-main-grid">
+            <!-- Columna Izquierda/Central (Fiel al Boceto 3: "Gracias por confiar" + Check circular grande) -->
+            <div class="confirm-left-visual">
+              <h2 class="confirm-thanks">Gracias por confiar</h2>
+              <div class="big-check-circle" aria-hidden="true">
+                <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <span class="single-charge-badge">✓ Pago único verificado (sin cargos duplicados)</span>
+            </div>
+
+            <!-- Columna Derecha (Fiel al Boceto 3: "Compra realizada con éxito" + Resumen y Control) -->
+            <div class="confirm-right-info">
+              <h1 class="confirm-headline">Compra realizada<br />con éxito</h1>
+
+              <div class="receipt-summary-box">
+                <div class="receipt-row">
+                  <span>N° de Pedido:</span>
+                  <strong id="confirmOrderCode">#MC-2026-8492</strong>
+                </div>
+                <div class="receipt-row">
+                  <span>Producto:</span>
+                  <strong id="confirmProductName">PlayStation 5</strong>
+                </div>
+                <div class="receipt-row">
+                  <span>Total pagado (con impuestos y envío):</span>
+                  <strong id="confirmTotalPaid">S/ 3,000.00</strong>
+                </div>
+                <div class="receipt-row">
+                  <span>Entrega estimada:</span>
+                  <strong id="confirmDeliveryDate">Mañana, entre 9:00 a. m. y 1:00 p. m.</strong>
+                </div>
+              </div>
+
+              <div class="confirm-post-actions">
+                <button type="button" class="btn-aqua-solid" onclick="openOrdersModal()">
+                  Seguir pedido en tiempo real
+                </button>
+                <button type="button" id="btnUndoPurchase" class="btn-outline-dark" onclick="undoRecentPurchase()">
+                  Deshacer compra (disponible)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra inferior de acción (Fiel al Boceto 3: "Seguir comprando") -->
+          <div class="confirm-bottom-bar">
+            <button type="button" class="btn-continue-shopping" onclick="navigateTo('catalog')">
+              Seguir comprando
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       PANEL DESLIZABLE: MENÚ PRINCIPAL (Botón ≡)
+       ========================================================= -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="closeAllDrawers()"></div>
+
+  <aside id="menuDrawer" class="side-drawer left-drawer hidden" aria-label="Menú de navegación">
+    <div class="drawer-header">
+      <div class="drawer-brand">
+        <span class="mc-mini">MC</span>
+        <div>
+          <strong>Marketplace Conecta</strong>
+          <small>Comercio claro y accesible</small>
+        </div>
+      </div>
+      <button type="button" class="close-drawer-btn" onclick="closeAllDrawers()" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <nav class="drawer-nav-list">
+      <button type="button" class="drawer-nav-item" onclick="navigateTo('catalog'); closeAllDrawers();">
+        🏠 Inicio y Catálogo (Pantalla 1)
+      </button>
+      <button type="button" class="drawer-nav-item" onclick="navigateTo('product'); closeAllDrawers();">
+        🛍️ Detalle y Compra Rápida (Pantalla 2)
+      </button>
+      <button type="button" class="drawer-nav-item" onclick="navigateTo('confirmation'); closeAllDrawers();">
+        ✅ Última Confirmación (Pantalla 3)
+      </button>
+      <hr class="drawer-divider" />
+      <button type="button" class="drawer-nav-item" onclick="closeAllDrawers(); openComparatorModal();">
+        ⚖️ Comparador de Productos (máx. 4)
+      </button>
+      <button type="button" class="drawer-nav-item" onclick="closeAllDrawers(); openOrdersModal();">
+        📦 Seguimiento y Devoluciones Guiadas
+      </button>
+      <button type="button" class="drawer-nav-item" onclick="closeAllDrawers(); openSellerModal();">
+        🏪 Portal para Emprendedores / Vender
+      </button>
+      <button type="button" class="drawer-nav-item" onclick="closeAllDrawers(); openPrivacyModal();">
+        🛡️ Privacidad y Protección de Datos
+      </button>
+    </nav>
+  </aside>
+
+  <!-- =========================================================
+       PANEL DESLIZABLE: SOBRE TI (Botón Sobre ti - Accesibilidad y Perfil)
+       ========================================================= -->
+  <aside id="profileDrawer" class="side-drawer left-drawer hidden" aria-label="Sobre ti y preferencias">
+    <div class="drawer-header">
+      <div>
+        <strong>Sobre ti</strong>
+        <small>Personalización, accesibilidad y seguridad</small>
+      </div>
+      <button type="button" class="close-drawer-btn" onclick="closeAllDrawers()" aria-label="Cerrar panel Sobre ti">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="profile-card-box">
+        <div class="profile-user-row">
+          <div class="avatar-circle large">CM</div>
+          <div>
+            <strong>Carlos Mendoza</strong>
+            <p class="muted-text">Perfil verificado • Datos cifrados</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="drawer-section-title">Adaptación e Inclusión (IHC)</h3>
+      <div class="toggle-card">
+        <div>
+          <strong>Modo Lectura Fácil / Adulto Mayor</strong>
+          <p>Aumenta el tamaño de letra, amplía botones y simplifica textos.</p>
+        </div>
+        <input type="checkbox" id="chkEasyRead" onchange="toggleEasyReadMode(this.checked)" />
+      </div>
+
+      <div class="toggle-card">
+        <div>
+          <strong>Modo Conexión Inestable</strong>
+          <p>Reduce carga visual y guarda formularios automáticamente.</p>
+        </div>
+        <input type="checkbox" id="chkLiteMode" onchange="toggleLiteMode(this.checked)" />
+      </div>
+
+      <h3 class="drawer-section-title">Vista según tu perfil de uso</h3>
+      <select id="segmentSelector" class="full-select" onchange="applyUserSegment(this.value)">
+        <option value="all">Vista Estándar Equilibrada</option>
+        <option value="frecuente">Segmento 1: Comprador Frecuente (Recompra y seguimiento)</option>
+        <option value="ocasional">Segmento 2: Consumidor Ocasional (Guía paso a paso)</option>
+        <option value="estudiante">Segmento 3: Estudiante (Ofertas verificadas y presupuesto)</option>
+        <option value="profesional">Segmento 4: Profesional (Compra rápida sin perder tiempo)</option>
+        <option value="emprendedor">Segmento 5: Emprendedor / Comerciante (Panel de ventas)</option>
+      </select>
+      <p id="segmentHelperText" class="helper-note">
+        Mostrando experiencia equilibrada con desglose transparente y asistencia opcional.
+      </p>
+
+      <h3 class="drawer-section-title">Control de tus datos personales</h3>
+      <p class="helper-note">
+        Tus direcciones y tarjetas se almacenan con cifrado local. Nunca vendemos tu información.
+      </p>
+      <button type="button" class="btn-outline-dark full-width" onclick="closeAllDrawers(); openPrivacyModal();">
+        Revisar o eliminar mis datos guardados
+      </button>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       PANEL DESLIZABLE: ASISTENTE IA (Botón Asistente IA en Boceto 1)
+       ========================================================= -->
+  <aside id="aiDrawer" class="side-drawer right-drawer hidden" aria-label="Asistente IA de Marketplace Conecta">
+    <div class="drawer-header aqua-header">
+      <div>
+        <strong>Asistente IA Conecta</strong>
+        <small>Tú siempre tienes el control final</small>
+      </div>
+      <button type="button" class="close-drawer-btn" onclick="closeAllDrawers()" aria-label="Cerrar Asistente IA">✕</button>
+    </div>
+
+    <div class="ai-chat-body" id="aiChatMessages">
+      <div class="ai-msg bot">
+        ¡Hola! Soy tu asistente de <strong>Marketplace Conecta</strong>. Puedo ayudarte a encontrar productos rápidos según tu presupuesto, comparar garantías o guiarte para vender tus productos. ¿Qué necesitas hoy?
+      </div>
+    </div>
+
+    <div class="ai-quick-prompts">
+      <button type="button" onclick="askAI('Quiero comparar la PS5 y la Laptop')">Comparar PS5 vs Laptop</button>
+      <button type="button" onclick="askAI('Busco productos con envío gratis y menos de S/ 500')">Ofertas &lt; S/ 500</button>
+      <button type="button" onclick="askAI('¿Cómo empiezo a vender mis productos?')">Quiero vender aquí</button>
+      <button type="button" onclick="askAI('¿Cómo funcionan las devoluciones?')">Política de devolución</button>
+    </div>
+
+    <form class="ai-input-form" onsubmit="submitAIForm(event)">
+      <input type="text" id="aiUserInput" placeholder="Escribe tu consulta aquí..." required />
+      <button type="submit" class="btn-dark-sm">Enviar</button>
+    </form>
+  </aside>
+
+  <!-- =========================================================
+       MODALES SECUNDARIOS (Comparador, Pedidos/Devoluciones, Emprendedor, Privacidad)
+       ========================================================= -->
+  <div id="modalOverlay" class="modal-overlay hidden" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Título del Modal</h2>
+        <button type="button" class="close-drawer-btn" onclick="closeModal()" aria-label="Cerrar ventana">✕</button>
+      </div>
+      <div id="modalContent" class="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Notificación Toast accesible -->
+  <div id="toastNotification" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
